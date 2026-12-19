@@ -5,12 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Schungzie's Radar System</title>
     <style>
-        /* ===== INTERFACE COLOR THEMES ===== */
         :root {
-            --c:#00ff00; --cA:0,255,0; --accent:#00aa00;      /* main interface color */
-            --bg:#090b09;                                      /* page background */
-            --dkA:0,14,0; --fldA:0,25,0; --opt:#001a00;        /* dark tinted surfaces */
-            --rs1:#001a00; --rs2:#001200; --rs3:#000a00;       /* radar scope gradient */
+            --c:#00ff00; --cA:0,255,0; --accent:#00aa00;
+            --bg:#090b09;
+            --dkA:0,14,0; --fldA:0,25,0; --opt:#001a00;
+            --rs1:#001a00; --rs2:#001200; --rs3:#000a00;
         }
         body[data-theme="blue"] {
             --c:#00c8ff; --cA:0,200,255; --accent:#0090c0;
@@ -29,7 +28,6 @@
         body { background:var(--bg); font-family:'Courier New',monospace; color:var(--c); overflow:hidden; }
         .layout { display:flex; height:100vh; }
 
-        /* PANEL */
         .panel {
             width:340px; min-width:340px; background:rgba(var(--dkA),0.97);
             border-right:1px solid rgba(var(--cA),0.2); padding:12px;
@@ -99,7 +97,6 @@
         .chk { display:flex; align-items:center; gap:6px; font-size:10px; margin:3px 0; }
         .chk input { accent-color:var(--c); flex:none; }
 
-        /* Contact list */
         .clist { max-height:180px; overflow-y:auto; display:flex; flex-direction:column; gap:3px; }
         .ci {
             display:flex; align-items:center; gap:5px; padding:5px 7px;
@@ -141,7 +138,6 @@
         }
         .log div { padding:1px 0; color:rgba(var(--cA),0.45); border-bottom:1px solid rgba(var(--cA),0.03); }
 
-        /* Arrow pad for moving position */
         .arrow-pad {
             display:grid; grid-template-columns:1fr 1fr 1fr;
             gap:3px; width:120px; margin:6px auto;
@@ -154,7 +150,6 @@
         .arrow-pad .ab:hover { background:rgba(var(--cA),0.2); border-color:var(--c); }
         .arrow-pad .ab.blank { border:none; background:none; cursor:default; }
 
-        /* Perspective list */
         .plist { display:flex; flex-direction:column; gap:3px; margin-top:5px; }
         .pi {
             display:flex; align-items:center; gap:5px; padding:5px 7px;
@@ -166,7 +161,6 @@
         .pi .pip { width:8px; height:8px; border-radius:50%; background:#00ccff; box-shadow:0 0 4px #00ccff; flex-shrink:0; }
         .pi .pip.self { background:var(--c); box-shadow:0 0 4px var(--c); }
 
-        /* ===== RADAR ===== */
         .radar-area {
             flex:1; display:flex; flex-direction:column;
             align-items:center; justify-content:center;
@@ -225,12 +219,6 @@
             background:linear-gradient(to right,rgba(var(--cA),0.85),rgba(var(--cA),0.1),transparent);
             animation:swp 4s linear infinite; z-index:5; pointer-events:none;
         }
-        /* FIXED: sweep trail. The old gradient was anchored to the center of a
-           quarter-size element (so the glow orbited off-center, detached from
-           the beam) and was 90° out of phase with the sweep line. Now the cone
-           starts at the radar's center (at 50% 50%) and is aligned with the
-           beam (from 90deg = East, exactly where the sweep line points at 0°
-           rotation), fading out BEHIND the beam as it sweeps clockwise. */
         .swg {
             position:absolute; inset:0; border-radius:50%;
             background:conic-gradient(from 90deg at 50% 50%,
@@ -253,7 +241,6 @@
         .de { right:12px; top:50%; transform:translateY(-50%); }
         .dw { left:12px; top:50%; transform:translateY(-50%); }
 
-        /* Blips */
         .blip {
             position:absolute; border-radius:50%; transform:translate(-50%,-50%);
             z-index:6; cursor:pointer; transition:opacity 0.15s;
@@ -277,9 +264,6 @@
             pointer-events:none; color:inherit; text-shadow:0 0 3px #000,0 0 4px currentColor;
         }
 
-        /* Tooltip */
-        /* FIXED: tooltip is position:fixed and lives OUTSIDE the radar circle,
-           so the scope's circular overflow:hidden can never clip it */
         .tip {
             display:none; position:fixed; background:rgba(var(--dkA),0.96);
             border:1px solid rgba(var(--cA),0.5); padding:10px; font-size:9px;
@@ -292,14 +276,13 @@
         .tl { color:rgba(var(--cA),0.45); }
         .tn { margin-top:5px; padding-top:5px; border-top:1px solid rgba(var(--cA),0.1); color:rgba(var(--cA),0.6); font-style:italic; font-size:8px; }
 
-        /* Info bar - FIXED JITTER */
         .ibar { margin-top:12px; display:flex; gap:8px; justify-content:center; }
         .ib {
             border:1px solid rgba(var(--cA),0.15); padding:6px 10px;
             font-size:10px; background:rgba(var(--cA),0.02); text-align:center;
             border-radius:3px; min-width:75px;
         }
-        .ib.wide { min-width:110px; } /* FIXED: wider cursor box */
+        .ib.wide { min-width:110px; }
         .ib .il { color:rgba(var(--cA),0.35); font-size:8px; margin-bottom:2px; letter-spacing:1px; }
         .ib .iv { color:var(--c); text-shadow:0 0 5px rgba(var(--cA),0.3); font-weight:bold; white-space:nowrap; }
 
@@ -323,7 +306,6 @@
         }
         @keyframes crng { from{width:6px;height:6px;opacity:1;} to{width:50px;height:50px;opacity:0;} }
 
-        /* Context */
         .ctx {
             display:none; position:fixed; background:rgba(var(--dkA),0.98);
             border:1px solid rgba(var(--cA),0.4); z-index:200; min-width:140px;
@@ -334,7 +316,6 @@
         .ctx-i.danger { color:#ff5555; }
         .ctx-div { height:1px; background:rgba(var(--cA),0.15); }
 
-        /* Modal */
         .mbg {
             display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7);
             z-index:150; justify-content:center; align-items:center;
@@ -369,7 +350,6 @@
         <div class="ptitle">▣ SCHUNGZIE RADAR ▣</div>
         <div class="conn no" id="conn">⊘ CONNECTING...</div>
 
-        <!-- ROOM -->
         <div class="sec">
             <h3>📡 LIVE ROOM</h3>
             <div class="row"><label>ROOM</label><input id="inRoom" value="schungzie-rp"></div>
@@ -384,14 +364,12 @@
             </div>
         </div>
 
-        <!-- YOUR NAME -->
         <div class="sec">
             <h3>👤 YOUR NAME</h3>
             <div class="row"><label>CALL</label><input id="myNameIn" value="SCHUNGZIE" maxlength="20"></div>
             <button class="b" onclick="setMyName()" style="margin-top:4px;">SET</button>
         </div>
 
-        <!-- PERSPECTIVE -->
         <div class="sec">
             <h3>👁 PERSPECTIVE</h3>
             <p style="font-size:8px;color:rgba(var(--cA),0.4);margin-bottom:6px;">
@@ -421,7 +399,6 @@
             </div>
         </div>
 
-        <!-- SWEEP -->
         <div class="sec">
             <h3>⏱ SWEEP SPEED</h3>
             <div class="row"><label>RATE</label>
@@ -435,7 +412,6 @@
             </div>
         </div>
 
-        <!-- ROTATION -->
         <div class="sec">
             <h3>🔄 RADAR ROTATION</h3>
             <div class="row">
@@ -457,7 +433,6 @@
 
         <div class="place-ind" id="placeInd">⊕ CLICK RADAR TO PLACE ⊕</div>
 
-        <!-- ADD -->
         <div class="sec">
             <h3>➤ ADD CONTACT / OPERATOR</h3>
             <div class="row"><label>NAME</label><input id="inName" placeholder="Callsign"></div>
@@ -490,7 +465,6 @@
             </div>
         </div>
 
-        <!-- SETTINGS -->
         <div class="sec">
             <h3>⚙ DISPLAY</h3>
             <div class="row"><label>COLOR</label>
@@ -516,7 +490,6 @@
             <div class="chk"><input type="checkbox" id="chkScan" checked onchange="togScan()"><label for="chkScan">SCANLINES</label></div>
         </div>
 
-        <!-- LIST -->
         <div class="sec">
             <h3>📡 ALL CONTACTS (<span id="cc">0</span>)</h3>
             <div class="clist" id="clist"><div style="color:rgba(var(--cA),0.2);font-size:9px;text-align:center;padding:12px;">No contacts</div></div>
@@ -527,7 +500,6 @@
             </div>
         </div>
 
-        <!-- SCENARIOS -->
         <div class="sec">
             <h3>📋 SCENARIOS</h3>
             <div class="brow"><button class="b" onclick="loadSc('patrol')">PATROL</button><button class="b" onclick="loadSc('combat')">COMBAT</button></div>
@@ -535,7 +507,6 @@
             <button class="b cyan" onclick="loadSc('ops')" style="margin-top:4px;">⊕ MULTI-OP SCENARIO</button>
         </div>
 
-        <!-- LOG -->
         <div class="sec">
             <h3>📜 LOG</h3>
             <div class="log" id="logBox"></div>
@@ -543,7 +514,6 @@
         </div>
     </div>
 
-    <!-- RADAR DISPLAY -->
     <div class="radar-area">
         <div class="alert" id="alertBar">⚠ HOSTILE DETECTED ⚠</div>
         <div class="rh">
@@ -589,10 +559,8 @@
     </div>
 </div>
 
-<!-- Tooltip (kept outside the radar circle so it never gets clipped) -->
 <div class="tip" id="tip"></div>
 
-<!-- CTX -->
 <div class="ctx" id="ctx">
     <div class="ctx-i" onclick="editCtx()">✎ EDIT</div>
     <div class="ctx-i" onclick="dupCtx()">⊕ DUPLICATE</div>
@@ -601,7 +569,6 @@
     <div class="ctx-i danger" onclick="delCtx()">✕ DELETE</div>
 </div>
 
-<!-- EDIT -->
 <div class="mbg" id="editBg">
     <div class="mbox">
         <h2>✎ EDIT CONTACT</h2>
@@ -640,10 +607,6 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
 <script>
-    // ===== OFFLINE FALLBACK =====
-    // If the Firebase SDK cannot load (e.g. no network), this tiny shim mimics
-    // the slice of firebase.database() the radar uses, so everything still
-    // works standalone. When Firebase loads normally, it is never used.
     function createLocalDB() {
         const root = { '.info': { connected: true } };
         const listeners = [];
@@ -721,8 +684,6 @@
         measurementId: "G-01PFJWNWB1"
     };
 
-    // Connect to Firebase if the SDK loaded; otherwise fall back to the local
-    // in-memory database above so the radar still works offline.
     let db = null, localMode = false;
     try {
         if (typeof firebase !== 'undefined' && firebase.database) {
@@ -732,8 +693,7 @@
     } catch (err) { console.warn('Firebase init failed:', err); }
     if (!db) { db = createLocalDB(); localMode = true; }
 
-    // STATE
-    let C = {};               // all contacts
+    let C = {};
     let room = null;
     let cRef = null, pRef = null;
     let placing = false;
@@ -743,42 +703,35 @@
     let range = 50;
     let myId = 'u' + Math.random().toString(36).slice(2,8);
     let myName = 'SCHUNGZIE';
-    let radarRot = 0; // radar rotation degrees
+    let radarRot = 0;
 
-    // VIEW: 'global' or a contact ID (must be operator type)
     let viewMode = 'global';
-    let viewCenter = {x:50, y:50};  // current view center in global %
+    let viewCenter = {x:50, y:50};
 
     const RS = document.getElementById('rs');
     const tip = document.getElementById('tip');
     const ctx = document.getElementById('ctx');
 
-        // ===== ROTATION =====
     function setRotation(deg) {
         radarRot = parseInt(deg) || 0;
         if (radarRot < 0) radarRot += 360;
         if (radarRot >= 360) radarRot -= 360;
 
-        // Rotate the radar screen
         RS.style.transform = 'rotate(' + radarRot + 'deg)';
         RS.classList.add('rotated');
 
-        // Counter-rotate all blip labels so text stays upright
         for (const k in C) {
             const lbl = C[k].el ? C[k].el.querySelector('.bl') : null;
             if (lbl) lbl.style.transform = 'translateX(-50%) rotate(' + (-radarRot) + 'deg)';
         }
 
-        // Update slider and display
         document.getElementById('rotSlider').value = radarRot;
         document.getElementById('rotDisplay').textContent = radarRot + '°';
 
-        // Update label
                 const labels = {0:'NORTH-UP', 45:'NE-UP', 90:'WEST-UP', 135:'SW-UP', 180:'SOUTH-UP', 225:'SE-UP', 270:'EAST-UP', 315:'NE-UP'};
         document.getElementById('rotLabel').textContent = labels[radarRot] || radarRot + '° UP';
     }
 
-    // ===== VIEW SYSTEM =====
     function getViewCenter() {
         if (viewMode === 'global') return {x:50, y:50};
         const c = C[viewMode];
@@ -824,7 +777,6 @@
     }
 
     function moveView(dx, dy) {
-        // If viewing an operator contact, move that contact
         if (viewMode !== 'global' && C[viewMode]) {
             const c = C[viewMode];
             c.x = Math.max(0, Math.min(100, c.x + dx));
@@ -842,7 +794,6 @@
         const c = C[id];
         if (!c || !c.el) return;
 
-        // If this IS the viewed contact, put at center
         if (id === viewMode) {
             c.el.style.left = '50%';
             c.el.style.top = '50%';
@@ -859,7 +810,6 @@
         c.el.style.top = pos.y + '%';
     }
 
-    // ===== PERSPECTIVE LIST =====
     function updatePerspectiveList() {
         const list = document.getElementById('plist');
         const ops = Object.values(C).filter(c => c.type === 'operator');
@@ -887,7 +837,6 @@
         });
     }
 
-    // ===== ROOM =====
     function joinRoom() {
         const rn = document.getElementById('inRoom').value.trim().toLowerCase().replace(/[^a-z0-9-]/g,'') || 'schungzie-rp';
         if (room === rn) return;
@@ -950,7 +899,6 @@
         L('Name: <b>' + myName + '</b>');
     }
 
-    // ===== FIREBASE HANDLERS =====
     function onAdd(id, d) {
         d.id = id;
         makeBlip(d);
@@ -959,12 +907,9 @@
 
     function onChange(id, d) {
         d.id = id;
-        // FIXED: Update the data object, keep the element
         const old = C[id];
         if (old && old.el) {
-            // Update data
             Object.assign(old, d);
-            // Update element visuals
             old.el.className = 'blip ' + (d.type||'unknown')
                 + (d.shape==='square'?' sq':'')
                 + (d.shape==='diamond'?' dm':'')
@@ -1010,7 +955,7 @@
         if (!document.getElementById('chkLbl').checked) lbl.style.display = 'none';
         el.appendChild(lbl);
 
-        const c = {...d, el, lastSweep: Date.now()}; // FIXED: new blips show up immediately instead of staying dark until the beam crosses them
+        const c = {...d, el, lastSweep: Date.now()};
 
         el.addEventListener('mouseenter', e => showTip(e, c));
         el.addEventListener('mouseleave', () => tip.classList.remove('vis'));
@@ -1026,7 +971,6 @@
         updatePerspectiveList();
     }
 
-    // ===== SYNC =====
     function syncC(id, c) {
         if (!cRef) return;
         cRef.child(id).update({
@@ -1053,7 +997,6 @@
 
     function clearAll() { if (cRef) cRef.remove(); viewGlobal(); }
 
-    // ===== PLACE =====
     function togglePlace() {
         placing = !placing;
         const btn = document.getElementById('placeBtn');
@@ -1106,14 +1049,13 @@
         });
     }
 
-    // ===== DRAG =====
     function startDrag(e, c) {
         if (e.button!==0 || placing) return;
         e.preventDefault(); e.stopPropagation();
         dragC = c; c.el.classList.add('dragging');
         const r = RS.getBoundingClientRect();
         const pos = globalToView(c.x, c.y);
-        if (!pos && c.id === viewMode) { // viewed contact at center
+        if (!pos && c.id === viewMode) {
             dragOff.x = e.clientX - (r.left + r.width*0.5);
             dragOff.y = e.clientY - (r.top + r.height*0.5);
         } else if (pos) {
@@ -1133,9 +1075,7 @@
         const gl = viewToGlobal(vx, vy);
         dragC.x = gl.x; dragC.y = gl.y;
 
-        // Update position visually
         if (dragC.id === viewMode) {
-            // If dragging the viewed contact, reposition everything
             repositionAll();
         } else {
             dragC.el.style.left = vx+'%';
@@ -1149,14 +1089,11 @@
             syncC(dragC.id, dragC);
             L('Moved <b>'+dragC.callsign+'</b>');
             dragC = null;
-            // FIXED: Update list to show new position info
             updUI();
         }
     });
 
-    // ===== TOOLTIP =====
     function showTip(e, c) {
-        // FIXED: Always read fresh data from C
         const fresh = C[c.id] || c;
         const cen = getViewCenter();
         const dx = fresh.x-cen.x, dy = fresh.y-cen.y;
@@ -1176,18 +1113,14 @@
             ${fresh.notes ? `<div class="tn">"${fresh.notes}"</div>` : ''}
         `;
 
-        // FIXED: the tooltip is now position:fixed OUTSIDE the radar circle
-        // (the scope used to clip it with overflow:hidden). Anchor it to the
-        // blip's on-screen position and clamp it inside the window so it can
-        // never be cut off — not by the radar edge, not by the window edge.
         tip.classList.add('vis');
-        tip.style.left = '-9999px'; tip.style.top = '0px';   // park it to measure
+        tip.style.left = '-9999px'; tip.style.top = '0px';
         const tw = tip.offsetWidth, th = tip.offsetHeight;
         const br = fresh.el.getBoundingClientRect();
 
-        let left = br.right + 14;                     // prefer the right of the blip
+        let left = br.right + 14;
         let top = br.top + br.height/2 - th/2;
-        if (left + tw > window.innerWidth - 8)        // no room on the right -> flip left
+        if (left + tw > window.innerWidth - 8)
             left = br.left - tw - 14;
         if (top + th > window.innerHeight - 8) top = window.innerHeight - th - 8;
         if (top < 8) top = 8;
@@ -1196,12 +1129,10 @@
         tip.style.top = top + 'px';
     }
 
-    // ===== CONTEXT =====
     function openCtx(e, c) {
         e.preventDefault(); e.stopPropagation();
         ctxId = c.id;
         ctx.classList.add('vis');
-        // FIXED: clamp the menu inside the window so it never gets cut off
         let x = e.clientX, y = e.clientY;
         const w = ctx.offsetWidth, h = ctx.offsetHeight;
         if (x + w > window.innerWidth - 6)  x = window.innerWidth - w - 6;
@@ -1262,7 +1193,6 @@
 
     function delCtx() { if (ctxId && cRef) cRef.child(ctxId).remove(); }
 
-    // ===== SWEEP =====
     function setSweep(v) {
         document.getElementById('swLine').style.animationDuration = v+'s';
         document.getElementById('swGlow').style.animationDuration = v+'s';
@@ -1299,7 +1229,6 @@
         requestAnimationFrame(sweepLoop);
     }
 
-    // ===== MOVEMENT =====
     function moveLoop() {
         if (!moveOn) return;
         for (const k in C) {
@@ -1313,7 +1242,6 @@
         }
     }
 
-    // ===== CURSOR - FIXED JITTER =====
     RS.addEventListener('mousemove', e => {
         const r = RS.getBoundingClientRect();
         const vx = ((e.clientX-r.left)/r.width)*100-50;
@@ -1321,11 +1249,9 @@
         let a = Math.atan2(vx,-vy)*(180/Math.PI);
         if (a<0) a+=360;
         const d = Math.sqrt(vx*vx+vy*vy)/50*range;
-        // FIXED: Use fixed-width formatting to prevent jitter
         document.getElementById('vCur').textContent = String(Math.round(a)).padStart(3,' ')+'° / '+d.toFixed(1)+' NM';
     });
 
-    // ===== UI =====
     function updUI() {
         const n = Object.keys(C).length;
         document.getElementById('cc').textContent = n;
@@ -1361,8 +1287,6 @@
         document.getElementById('alertBar').classList.toggle('on', Object.values(C).some(c=>c.type==='hostile'));
     }
 
-    // ===== SETTINGS =====
-    // Switch the whole interface color (green / blue / red)
     function setTheme(t) {
         document.body.setAttribute('data-theme', t);
         const sel = document.getElementById('themeSel');
@@ -1378,7 +1302,6 @@
     function togMov() { moveOn=document.getElementById('chkMove').checked; }
     function togScan() { document.getElementById('scanEl').style.display=document.getElementById('chkScan').checked?'':'none'; }
 
-    // ===== SCENARIOS =====
     function loadSc(name) {
         clearAll();
         setTimeout(() => {
@@ -1421,7 +1344,6 @@
         }, 300);
     }
 
-    // ===== EXPORT =====
     function exprt() {
         const data = Object.values(C).map(c=>({
             x:c.x,y:c.y,callsign:c.callsign,type:c.type,shape:c.shape,
@@ -1447,7 +1369,6 @@
         inp.click();
     }
 
-    // ===== LOG =====
     function L(msg) {
         const box=document.getElementById('logBox');
         const d=document.createElement('div');
@@ -1456,11 +1377,9 @@
         if(box.children.length>40) box.removeChild(box.lastChild);
     }
 
-    // ===== KEYBOARD =====
     document.addEventListener('keydown', e => {
         if (e.key==='Escape') { if(placing)togglePlace(); closeEdit(); ctx.classList.remove('vis'); }
         if (e.key==='Delete' && selId && cRef) cRef.child(selId).remove();
-        // Arrow keys move view
         if (viewMode !== 'global') {
             if (e.key==='ArrowUp') { moveView(0,-2); e.preventDefault(); }
             if (e.key==='ArrowDown') { moveView(0,2); e.preventDefault(); }
@@ -1469,18 +1388,14 @@
         }
     });
 
-    // ===== CLOCK =====
     function tick() {
         const now=new Date();
         document.getElementById('dtDisp').textContent = now.toUTCString().split(' ')[4]+' ZULU';
     }
 
-    // ===== URL ROOM =====
     const params = new URLSearchParams(location.search);
     if (params.get('room')) document.getElementById('inRoom').value = params.get('room');
 
-    // ===== INIT =====
-    // Restore last chosen interface color (if saved)
     try { const savedTheme = localStorage.getItem('szTheme'); if (savedTheme) setTheme(savedTheme); } catch(err) {}
     if (localMode) L('Offline mode — Firebase unreachable, running standalone');
     sweepLoop();
